@@ -1,35 +1,29 @@
 name: Generate Snake Animation
-
-on:
-  # Génère tous les jours à minuit
-  schedule:
-    - cron: "0 0 * * *"
-  # Permet de déclencher manuellement
-  workflow_dispatch:
-
 jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
+    - name: Checkout repository
+      uses: actions/checkout@v3
+    - name: Generate Snake Animation
+      uses: Platane/snk@v3
+      with:
+        github_user_name: CedricTiako
+        outputs: 'dist/github-contribution-grid-snake.svg
 
-      - name: Generate Snake Animation
-        uses: Platane/snk@v3
-        with:
-          github_user_name: CedricTiako
-          outputs: |
-            dist/github-contribution-grid-snake.svg
+          '
+    - name: Push the generated animation
+      uses: EndBug/add-and-commit@v9
+      with:
+        author_name: github-actions
+        author_email: github-actions@github.com
+        message: Update Snake Animation
+        add: dist/github-contribution-grid-snake.svg
+    - name: Push to GitHub
+      run: 'git config --global user.name "github-actions[bot]"
 
-      - name: Push the generated animation
-        uses: EndBug/add-and-commit@v9
-        with:
-          author_name: github-actions
-          author_email: github-actions@github.com
-          message: "Update Snake Animation"
-          add: "dist/github-contribution-grid-snake.svg"
+        git config --global user.email "github-actions@github.com"
 
-      - name: Push to GitHub
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions@github.com"
+        '
+'on':
+  workflow_dispatch: null

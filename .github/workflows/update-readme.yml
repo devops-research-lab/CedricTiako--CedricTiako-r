@@ -1,60 +1,39 @@
 name: Update GitHub Profile README
-
-on:
-  schedule:
-    - cron: '0 0 * * *'  # Run daily at midnight UTC
-  push:
-    branches:
-      - main
-  workflow_dispatch:  # Allow manual triggering
-
-# Set the permissions for the GITHUB_TOKEN
 permissions:
-  contents: write  # Required to push changes
-
+  contents: write
 jobs:
   update-readme:
     runs-on: ubuntu-latest
-    
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-        with:
-          fetch-depth: 0  # Fetch all history for all branches and tags
-          token: ${{ secrets.GITHUB_TOKEN }}  # Use the default GITHUB_TOKEN
-      
-      - name: Verify README exists
-        id: check_readme
-        run: |
-          if [ ! -f "README.md" ]; then
-            echo "README.md not found in the root directory"
-            echo "exists=false" >> $GITHUB_OUTPUT
-            exit 1
-          else
-            echo "README.md found"
-            echo "exists=true" >> $GITHUB_OUTPUT
-          fi
-      
-      - name: Update stats
-        if: steps.check_readme.outputs.exists == 'true'
-        run: |
-          # Add your stats update commands here
-          echo "Updating README stats..."
-          # Example: node update-stats.js
-          
-          # For testing, just add a timestamp
-          echo "\n<!-- Last updated: $(date) -->" >> README.md
-      
-      - name: Commit and Push changes
-        if: steps.check_readme.outputs.exists == 'true'
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-          git add README.md
-          
-          # Check for changes and commit if needed
-          git diff --quiet && git diff --staged --quiet || \
-            (git commit -m "Update README stats [skip ci]" && \
-             git push origin main) || \
-            echo "No changes to commit"
+    - name: Checkout repository
+      uses: actions/checkout@v3
+      with:
+        fetch-depth: 0
+        token: ${{ secrets.GITHUB_TOKEN }}
+    - name: Verify README exists
+      id: check_readme
+      run: "if [ ! -f \"README.md\" ]; then\n  echo \"README.md not found in the root directory\"\n  echo \"exists=false\" >> $GITHUB_OUTPUT\n  exit 1\nelse\n  echo \"README.md found\"\n  echo \"exists=true\" >> $GITHUB_OUTPUT\nfi\n"
+    - name: Update stats
+      if: steps.check_readme.outputs.exists == 'true'
+      run: '# Add your stats update commands here
+
+        echo "Updating README stats..."
+
+        # Example: node update-stats.js
+
+
+        # For testing, just add a timestamp
+
+        echo "\n<!-- Last updated: $(date) -->" >> README.md
+
+        '
+    - name: Commit and Push changes
+      if: steps.check_readme.outputs.exists == 'true'
+      run: "git config --global user.name \"github-actions[bot]\"\ngit config --global user.email \"github-actions[bot]@users.noreply.github.com\"\ngit remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git\ngit add README.md\n\n# Check for changes and commit if needed\ngit diff --quiet && git diff --staged --quiet || \\\n  (git commit -m \"Update README stats [skip ci]\" && \\\n   git push origin main) || \\\n  echo \"No changes to commit\"\n"
+'on':
+  schedule:
+  - cron: 0 0 * * *
+  push:
+    branches:
+    - main
+  workflow_dispatch: null
